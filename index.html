@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AetherSpend - A premium, interactive, glassmorphic Expense Tracker with modern data visualizations, budgeting tools, and analytical insights.">
+  <title>AetherSpend &mdash; Premium Expense Tracker</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient background glow effects -->
+  <div class="glow-bg glow-primary"></div>
+  <div class="glow-bg glow-secondary"></div>
+
+  <!-- App Shell -->
+  <div class="app-container">
+    <!-- Navigation Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon-wrapper">
+          <i data-lucide="orbit" class="brand-icon"></i>
+        </div>
+        <div class="brand-text">
+          <h1>AetherSpend</h1>
+          <span>Financial Dashboard</span>
+        </div>
+      </div>
+      
+      <!-- Nav Tabs -->
+      <nav class="nav-tabs" aria-label="Main Navigation">
+        <button class="nav-tab active" data-tab="dashboard" id="tab-btn-dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-tab" data-tab="transactions" id="tab-btn-transactions">
+          <i data-lucide="receipt"></i>
+          <span>Transactions</span>
+        </button>
+        <button class="nav-tab" data-tab="budget" id="tab-btn-budget">
+          <i data-lucide="piggy-bank"></i>
+          <span>Budgets</span>
+        </button>
+        <button class="nav-tab" data-tab="analytics" id="tab-btn-analytics">
+          <i data-lucide="bar-chart-3"></i>
+          <span>Analytics</span>
+        </button>
+      </nav>
+
+      <!-- Header Actions -->
+      <div class="header-actions">
+        <button class="action-btn theme-toggle" id="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle dark/light theme">
+          <i data-lucide="sun" class="sun-icon"></i>
+          <i data-lucide="moon" class="moon-icon"></i>
+        </button>
+        
+        <div class="dropdown">
+          <button class="action-btn dropdown-trigger" id="data-options-btn" title="Data Operations">
+            <i data-lucide="database"></i>
+          </button>
+          <div class="dropdown-menu">
+            <button class="dropdown-item" id="export-json-btn">
+              <i data-lucide="download"></i> Export Data (JSON)
+            </button>
+            <button class="dropdown-item" id="export-csv-btn">
+              <i data-lucide="file-spreadsheet"></i> Export Data (CSV)
+            </button>
+            <button class="dropdown-item" id="import-trigger-btn">
+              <i data-lucide="upload"></i> Import Data
+            </button>
+            <hr class="dropdown-divider">
+            <button class="dropdown-item text-danger" id="clear-data-btn">
+              <i data-lucide="trash-2"></i> Reset Data
+            </button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="quick-add-btn">
+          <i data-lucide="plus"></i>
+          <span>Add Transaction</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="app-main">
+      <!-- 1. DASHBOARD VIEW -->
+      <section id="view-dashboard" class="view-tab active">
+        <!-- Overview Stats Grid -->
+        <div class="stats-grid">
+          <!-- Balance Card -->
+          <div class="card glass-card stat-card total-balance-card">
+            <div class="stat-header">
+              <span class="stat-title">Net Balance</span>
+              <div class="stat-icon-badge balance">
+                <i data-lucide="wallet"></i>
+              </div>
+            </div>
+            <div class="stat-value" id="total-balance">₹0.00</div>
+            <div class="stat-meta">
+              <span class="stat-trend trend-neutral" id="balance-percentage">
+                <i data-lucide="activity"></i> Available funds
+              </span>
+            </div>
+          </div>
+
+          <!-- Income Card -->
+          <div class="card glass-card stat-card income-card">
+            <div class="stat-header">
+              <span class="stat-title">Total Income</span>
+              <div class="stat-icon-badge income">
+                <i data-lucide="arrow-down-left"></i>
+              </div>
+            </div>
+            <div class="stat-value text-success" id="total-income">₹0.00</div>
+            <div class="stat-meta">
+              <span class="stat-trend text-success" id="income-trend">
+                <i data-lucide="trending-up"></i>
+              </span>
+              <span class="stat-meta-label">This month</span>
+            </div>
+          </div>
+
+          <!-- Expense Card -->
+          <div class="card glass-card stat-card expense-card">
+            <div class="stat-header">
+              <span class="stat-title">Total Expense</span>
+              <div class="stat-icon-badge expense">
+                <i data-lucide="arrow-up-right"></i>
+              </div>
+            </div>
+            <div class="stat-value text-danger" id="total-expense">₹0.00</div>
+            <div class="stat-meta">
+              <span class="stat-trend text-danger" id="expense-trend">
+                <i data-lucide="trending-down"></i>
+              </span>
+              <span class="stat-meta-label">This month</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Visualizations & Quick Activity -->
+        <div class="dashboard-grid">
+          <!-- Left: Quick Chart Card -->
+          <div class="card glass-card chart-card-quick">
+            <div class="card-header">
+              <h3>Monthly Analytics</h3>
+              <div class="card-actions">
+                <span class="badge">Dynamic Chart</span>
+              </div>
+            </div>
+            <div class="chart-container-quick">
+              <canvas id="quickTrendChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Right: Category Distribution -->
+          <div class="card glass-card chart-card-quick">
+            <div class="card-header">
+              <h3>Expense Breakdown</h3>
+              <div class="card-actions">
+                <span class="badge">Categories</span>
+              </div>
+            </div>
+            <div class="chart-container-quick">
+              <canvas id="quickCategoryChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions & Alert Grid -->
+        <div class="dashboard-bottom-grid">
+          <!-- Recent Transactions List -->
+          <div class="card glass-card recent-transactions-card">
+            <div class="card-header">
+              <h3>Recent Transactions</h3>
+              <button class="btn btn-text btn-sm" id="view-all-transactions-link">
+                View All <i data-lucide="chevron-right"></i>
+              </button>
+            </div>
+            <div class="transaction-list-container">
+              <div class="transaction-list" id="recent-transactions-list">
+                <!-- Injected via JavaScript -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Budget Quick Check -->
+          <div class="card glass-card budgets-quick-card">
+            <div class="card-header">
+              <h3>Active Budgets</h3>
+              <button class="btn btn-text btn-sm" id="manage-budgets-link">
+                Manage <i data-lucide="chevron-right"></i>
+              </button>
+            </div>
+            <div class="budget-meters-container" id="dashboard-budget-list">
+              <!-- Injected via JavaScript -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. TRANSACTIONS VIEW -->
+      <section id="view-transactions" class="view-tab">
+        <div class="transactions-view-header">
+          <h2>All Transactions</h2>
+          <span class="transactions-count-badge" id="transactions-count">0 items</span>
+        </div>
+
+        <!-- Filter & Search Panel -->
+        <div class="card glass-card filters-card">
+          <div class="search-bar-wrapper">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="filter-search" placeholder="Search by title, notes, or tags...">
+          </div>
+          
+          <div class="filters-actions-wrapper">
+            <div class="filter-group">
+              <label for="filter-type">Type</label>
+              <select id="filter-type">
+                <option value="all">All Types</option>
+                <option value="income">Income Only</option>
+                <option value="expense">Expenses Only</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="filter-category">Category</label>
+              <select id="filter-category">
+                <option value="all">All Categories</option>
+                <option value="Salary">Salary</option>
+                <option value="Food">Food</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Housing">Housing</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Transportation">Transportation</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Health">Health</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="filter-sort">Sort By</label>
+              <select id="filter-sort">
+                <option value="date-desc">Date (Newest)</option>
+                <option value="date-asc">Date (Oldest)</option>
+                <option value="amount-desc">Amount (Highest)</option>
+                <option value="amount-asc">Amount (Lowest)</option>
+                <option value="title-asc">Title (A-Z)</option>
+              </select>
+            </div>
+
+            <button class="btn btn-secondary-outline btn-icon" id="clear-filters-btn" title="Clear Filters">
+              <i data-lucide="rotate-ccw"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bulk Action Banner (hidden by default) -->
+        <div class="bulk-actions-banner hidden" id="bulk-actions-banner">
+          <span id="bulk-select-count">0 items selected</span>
+          <button class="btn btn-danger-outline btn-sm" id="bulk-delete-btn">
+            <i data-lucide="trash-2"></i> Delete Selected
+          </button>
+        </div>
+
+        <!-- Transactions Container -->
+        <div class="card glass-card transactions-table-card">
+          <div class="table-responsive">
+            <table class="transactions-table">
+              <thead>
+                <tr>
+                  <th width="40px">
+                    <input type="checkbox" id="select-all-checkbox">
+                  </th>
+                  <th>Details</th>
+                  <th>Category</th>
+                  <th>Date</th>
+                  <th class="text-right">Amount</th>
+                  <th width="120px" class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="full-transactions-list">
+                <!-- Injected via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+          <div class="empty-state hidden" id="transactions-empty-state">
+            <div class="empty-icon-wrapper">
+              <i data-lucide="inbox"></i>
+            </div>
+            <h4>No transactions match your filters</h4>
+            <p>Try clearing your filters or add a new transaction to start tracking.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. BUDGETS VIEW -->
+      <section id="view-budget" class="view-tab">
+        <div class="budgets-header">
+          <div>
+            <h2>Category Limits & Budgeting</h2>
+            <p class="subtitle">Set limits on monthly expenses per category to stay on track.</p>
+          </div>
+          <button class="btn btn-primary" id="open-budget-modal-btn">
+            <i data-lucide="sliders"></i> Set/Edit Budgets
+          </button>
+        </div>
+
+        <div class="budgets-overview-row">
+          <div class="card glass-card budget-summary-card">
+            <h3>Budget Status Summary</h3>
+            <div class="progress-radial-container">
+              <div class="budget-circular-progress" id="budget-overall-circle">
+                <div class="inner-circle">
+                  <span class="percent" id="budget-overall-percent">0%</span>
+                  <span class="label">Total Budget Used</span>
+                </div>
+              </div>
+              <div class="budget-totals-details">
+                <div class="budget-detail-item">
+                  <span class="label">Total Allocations</span>
+                  <span class="value" id="budget-overall-allocated">₹0.00</span>
+                </div>
+                <div class="budget-detail-item">
+                  <span class="label">Total Spent</span>
+                  <span class="value" id="budget-overall-spent">₹0.00</span>
+                </div>
+                <div class="budget-detail-item">
+                  <span class="label">Remaining Limit</span>
+                  <span class="value" id="budget-overall-remaining">₹0.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="budgets-list-grid" id="full-budget-list">
+          <!-- Injected via JavaScript -->
+        </div>
+      </section>
+
+      <!-- 4. ANALYTICS VIEW -->
+      <section id="view-analytics" class="view-tab">
+        <div class="analytics-header">
+          <h2>Financial Insights</h2>
+          <p class="subtitle">Analyze your historical spending patterns and savings ratios.</p>
+        </div>
+
+        <!-- Big charts grid -->
+        <div class="analytics-charts-grid">
+          <!-- Trend analysis chart -->
+          <div class="card glass-card analytics-chart-card span-two-cols">
+            <div class="card-header">
+              <h3>Monthly Cash Flow History</h3>
+              <p class="card-subtitle">Comparing total income versus total expenses monthly</p>
+            </div>
+            <div class="chart-container-large">
+              <canvas id="largeTrendChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Category split chart -->
+          <div class="card glass-card analytics-chart-card">
+            <div class="card-header">
+              <h3>Category Shares</h3>
+              <p class="card-subtitle">Percentage share of overall expenses</p>
+            </div>
+            <div class="chart-container-large">
+              <canvas id="largeCategoryChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Daily spending breakdown -->
+          <div class="card glass-card analytics-chart-card">
+            <div class="card-header">
+              <h3>Expense Frequency</h3>
+              <p class="card-subtitle">Distribution of transactions by weekday</p>
+            </div>
+            <div class="chart-container-large">
+              <canvas id="weekdayActivityChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 AetherSpend. Designed for maximum visual aesthetics and precision.</p>
+      <div class="footer-links">
+        <span>Active Storage Local</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= MODAL WINDOWS ================= -->
+
+  <!-- 1. ADD / EDIT TRANSACTION MODAL -->
+  <div class="modal-overlay" id="transaction-modal">
+    <div class="modal-card glass-card animate-scale-up">
+      <div class="modal-header">
+        <h3 id="modal-title">Add Transaction</h3>
+        <button class="modal-close" id="close-transaction-modal-btn">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="transaction-form">
+        <input type="hidden" id="transaction-id">
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="trans-type">Transaction Type</label>
+            <div class="type-segmented-control">
+              <input type="radio" id="type-expense" name="type" value="expense" checked>
+              <label for="type-expense" class="type-label expense-label">Expense</label>
+              
+              <input type="radio" id="type-income" name="type" value="income">
+              <label for="type-income" class="type-label income-label">Income</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="trans-title">Title / Payee</label>
+            <input type="text" id="trans-title" required placeholder="e.g. Grocery store, Salary payment">
+          </div>
+          <div class="form-group">
+            <label for="trans-amount">Amount (₹)</label>
+            <input type="number" id="trans-amount" min="0.01" step="0.01" required placeholder="0.00">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="trans-category">Category</label>
+            <select id="trans-category" required>
+              <!-- Populated dynamically based on type -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="trans-date">Date</label>
+            <input type="date" id="trans-date" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="trans-notes">Notes (Optional)</label>
+          <textarea id="trans-notes" rows="3" placeholder="Add receipt references, tags, or descriptive comments..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary-outline" id="cancel-transaction-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="save-transaction-btn">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. BUDGET MODAL -->
+  <div class="modal-overlay" id="budget-modal">
+    <div class="modal-card glass-card animate-scale-up">
+      <div class="modal-header">
+        <h3>Adjust Monthly Budgets</h3>
+        <button class="modal-close" id="close-budget-modal-btn">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <p class="modal-desc">Configure monthly budget limits for each spending category. Set to 0 to disable budgeting for a category.</p>
+      
+      <form id="budget-form">
+        <div class="budget-inputs-scroll" id="budget-form-fields-container">
+          <!-- Injected dynamically via JS based on categories -->
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary-outline" id="cancel-budget-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Budgets</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. IMPORT DATA MODAL -->
+  <div class="modal-overlay" id="import-modal">
+    <div class="modal-card glass-card animate-scale-up">
+      <div class="modal-header">
+        <h3>Import Data</h3>
+        <button class="modal-close" id="close-import-modal-btn">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="import-container">
+        <p class="modal-desc">Paste a JSON string exported from another AetherSpend session or upload a backup file.</p>
+        
+        <div class="file-drop-area">
+          <i data-lucide="file-json" class="file-icon"></i>
+          <span class="file-message">Drag and drop JSON file here or</span>
+          <button type="button" class="btn btn-sm btn-secondary-outline" id="browse-file-btn">Browse File</button>
+          <input type="file" id="import-file-input" accept=".json" class="hidden">
+        </div>
+
+        <div class="form-group text-center-divider">
+          <span>OR PASTE JSON HERE</span>
+        </div>
+
+        <div class="form-group">
+          <textarea id="import-json-text" rows="6" placeholder='{"transactions": [...], "budgets": {...}}'></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary-outline" id="cancel-import-btn">Cancel</button>
+          <button type="button" class="btn btn-primary" id="save-import-btn">Import Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Main Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
