@@ -103,3 +103,4 @@ AetherSpend persists state locally under three keys:
 - `aetherspend_transactions`: Stores the array of transaction records.
 - `aetherspend_budgets`: Key-value object mapping expense categories to set limits.
 - `aetherspend_theme`: Tracks the current interface theme choice (`dark` or `light`).
+for just a commit
